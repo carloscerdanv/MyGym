@@ -5,6 +5,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -139,21 +140,21 @@ fun DayTabs(labels: List<String>, selected: Int, onSelect: (Int) -> Unit, modifi
         androidx.compose.runtime.LaunchedEffect(selected, fits) {
             if (!fits) scroll.animateScrollTo((selected * tabPx - tabPx).coerceAtLeast(0))
         }
-        Column {
+        Column(Modifier.fillMaxWidth().wrapContentHeight()) {
             Row(
                 Modifier
                     .fillMaxWidth()
+                    .height(48.dp)
                     .then(if (fits) Modifier else Modifier.horizontalScroll(scroll)),
             ) {
                 labels.forEachIndexed { i, label ->
                     val sel = i == selected
                     Column(
                         (if (fits) Modifier.weight(1f) else Modifier.width(tabMin))
-                            .heightIn(min = 48.dp)
                             .selectable(selected = sel, role = Role.Tab, onClick = { onSelect(i) }),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
-                        Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                        Box(Modifier.height(45.dp), contentAlignment = Alignment.Center) {
                             Text(
                                 label,
                                 maxLines = 1,

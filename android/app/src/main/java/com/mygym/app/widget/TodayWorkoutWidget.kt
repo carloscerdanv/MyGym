@@ -3,6 +3,8 @@ package com.mygym.app.widget
 import android.content.Context
 import android.content.Intent
 import androidx.compose.ui.graphics.Color
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.glance.GlanceId
@@ -46,8 +48,12 @@ import com.mygym.app.ui.Palette
 /** Today's workout: tap an exercise to tick it off; ‹ › change the day. */
 class TodayWorkoutWidget : GlanceAppWidget() {
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val state = GymStore.get(context)
-        provideContent { WidgetContent(state) }
+        val initial = GymStore.get(context)
+        provideContent {
+            // Collected inside the composition so a live Glance session recomposes on every change.
+            val state by GymStore.state.collectAsState()
+            WidgetContent(state ?: initial)
+        }
     }
 }
 

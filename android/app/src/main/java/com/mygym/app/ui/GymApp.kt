@@ -76,6 +76,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.mygym.app.R
 import com.mygym.app.data.AppState
+import com.mygym.app.data.Backup
 import com.mygym.app.data.Category
 import com.mygym.app.data.Exercise
 import com.mygym.app.data.GymJson
@@ -145,6 +146,9 @@ fun TrainScreen(state: AppState, prefs: Prefs) {
     var showTimers by remember { mutableStateOf(false) }
     var showExport by remember { mutableStateOf(false) }
     var showImport by remember { mutableStateOf(false) }
+    var showBackup by remember { mutableStateOf(false) }
+    val backupStatus by Backup.status(context).collectAsState()
+    val backupMessage = backupWarning(backupStatus, state.log.isNotEmpty())
 
     fun applyNotification(enabled: Boolean) {
         Settings.update(context) { it.copy(notification = enabled) }
@@ -200,6 +204,9 @@ fun TrainScreen(state: AppState, prefs: Prefs) {
                             onClick = { menuOpen = false; showExport = true })
                         DropdownMenuItem(text = { Text("Importar entrenos (JSON)") },
                             onClick = { menuOpen = false; showImport = true })
+                        DropdownMenuItem(
+                            text = { Text("Copia de seguridad" + if (backupStatus?.configured == true) "" else " (sin configurar)") },
+                            onClick = { menuOpen = false; showBackup = true })
                         HorizontalDivider()
                         DropdownMenuItem(text = { Text("Temporizadores…") }, onClick = {
                             menuOpen = false
@@ -229,6 +236,11 @@ fun TrainScreen(state: AppState, prefs: Prefs) {
                 contentPadding = PaddingValues(16.dp, 8.dp, 16.dp, 96.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
+                if (backupMessage != null) {
+                    item(key = "backup-warning") {
+                        BackupBanner(backupMessage, onClick = { showBackup = true })
+                    }
+                }
                 if (day.name.contains(" - ")) {
                     item(key = "title") {
                         Text(day.name, style = MaterialTheme.typography.titleLarge)
@@ -330,6 +342,7 @@ fun TrainScreen(state: AppState, prefs: Prefs) {
         )
     }
     if (showExport) ExportDialog(state = state, onDismiss = { showExport = false })
+    if (showBackup) BackupDialog(onDismiss = { showBackup = false })
     if (showImport) {
         ImportDialog(
             onDismiss = { showImport = false },

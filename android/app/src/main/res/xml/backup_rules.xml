@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Auto Backup (Android 6-11): plan, checks, history and settings.
+     The folder chosen for file backups (prefs "backup_cfg") is excluded on purpose:
+     its access permission cannot be restored on another phone. -->
+<full-backup-content>
+    <include domain="file" path="state.json" />
+    <include domain="sharedpref" path="settings.xml" />
+</full-backup-content>

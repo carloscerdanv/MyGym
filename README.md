@@ -10,6 +10,7 @@ App personal de Android para llevar el entrenamiento de gimnasio con el mínimo 
 - **Temporizador**: servicio en primer plano con cuenta atrás en la notificación, y aviso con sonido y vibración al terminar.
 - **Notificación** opcional del entreno del día.
 - **Exportar / importar JSON**: permite editar el plan con una IA (incluye un prompt listo para pegar) o hacer copia de seguridad con el historial.
+- **Copia de seguridad**: una copia diaria (`mygym-AAAA-MM-DD.json`, se conservan las 7 últimas) en una carpeta que eliges, por ejemplo de Google Drive, con aviso en pantalla si falla o lleva días sin hacerse. Se restaura desde el mismo diálogo. Además, reglas de Auto Backup de Android para plan, historial y ajustes.
 - **Accesibilidad**: las categorías se distinguen por color, letra y forma; botones de al menos 44 dp.
 
 ## Estructura

@@ -1,6 +1,8 @@
 package com.mygym.app.widget
 
 import android.content.Context
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.glance.GlanceId
@@ -20,7 +22,7 @@ import androidx.glance.layout.Row
 import androidx.glance.layout.Spacer
 import androidx.glance.layout.fillMaxSize
 import androidx.glance.layout.fillMaxWidth
-import androidx.glance.layout.height
+import androidx.glance.layout.fillMaxHeight
 import androidx.glance.layout.padding
 import androidx.glance.layout.width
 import androidx.glance.text.FontWeight
@@ -34,8 +36,12 @@ import com.mygym.app.ui.Palette
 /** Four rest-timer buttons. Tapping one starts the countdown notification. */
 class TimerWidget : GlanceAppWidget() {
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val timers = Settings.get(context).timers
-        provideContent { TimerContent(timers) }
+        val initial = Settings.get(context)
+        val flow = Settings.flow(context)
+        provideContent {
+            val prefs by flow.collectAsState()
+            TimerContent((prefs ?: initial).timers)
+        }
     }
 }
 
@@ -60,19 +66,13 @@ private fun TimerContent(timers: List<Int>) {
             .padding(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(
-            text = "⏱ Descanso entre series",
-            maxLines = 1,
-            modifier = GlanceModifier.padding(start = 4.dp, bottom = 4.dp),
-            style = TextStyle(color = ColorProvider(Palette.TextMain), fontSize = 13.sp, fontWeight = FontWeight.Bold),
-        )
-        Row(modifier = GlanceModifier.fillMaxWidth()) {
+        Row(modifier = GlanceModifier.fillMaxSize()) {
             timers.forEachIndexed { i, sec ->
                 if (i > 0) Spacer(GlanceModifier.width(6.dp))
                 Box(
                     modifier = GlanceModifier
                         .defaultWeight()
-                        .height(46.dp)
+                        .fillMaxHeight()
                         .cornerRadius(14.dp)
                         .background(ColorProvider(Palette.Button))
                         .clickable(actionStartService(TimerService.startIntent(context, sec), isForegroundService = true)),
@@ -81,7 +81,7 @@ private fun TimerContent(timers: List<Int>) {
                     Text(
                         text = label(sec),
                         maxLines = 1,
-                        style = TextStyle(color = ColorProvider(Palette.TextMain), fontSize = 15.sp, fontWeight = FontWeight.Bold),
+                        style = TextStyle(color = ColorProvider(Palette.TextMain), fontSize = 20.sp, fontWeight = FontWeight.Bold),
                     )
                 }
             }
