@@ -1,0 +1,17 @@
+# Android / Gradle
+.gradle/
+.kotlin/
+build/
+local.properties
+captures/
+.externalNativeBuild/
+.cxx/
+*.iml
+.idea/
+
+# Binaries (publish via GitHub Releases)
+*.apk
+*.aab
+
+# OS / editor
+.DS_Store

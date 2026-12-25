@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MyGym · Icono de la app</title>
+<style>
+body { margin: 0; padding: 24px; background: #1c1c1c; color: #ffffff; font: 16px/1.5 'Helvetica Neue', Helvetica, Arial, sans-serif; }
+h1 { font-size: 22px; margin: 0 0 4px; }
+p { color: #d0d0d0; margin: 0 0 20px; max-width: 640px; }
+.row { display: flex; flex-wrap: wrap; gap: 24px; }
+figure { margin: 0; text-align: center; background: #2a2a2a; border: 1px solid #8c8c8c; border-radius: 12px; padding: 16px; width: 170px; }
+figcaption { margin-top: 10px; font-size: 14px; color: #d0d0d0; }
+figcaption b { display: block; color: #ffffff; }
+svg { display: block; margin: 0 auto; }
+.wall { background: linear-gradient(160deg, #3a3a3a, #6a6a6a); }
+</style>
+</head>
+<body>
+<h1>Icono de MyGym</h1>
+<p>Así se verá en el cajón de aplicaciones y en la pantalla de inicio. Cada móvil recorta el icono con una forma distinta (círculo, cuadrado redondeado...). En Android 13+ con "iconos temáticos" se tiñe con los colores de tu fondo de pantalla.</p>
+
+<svg width="0" height="0" aria-hidden="true">
+  <defs>
+    <symbol id="fg" viewBox="0 0 108 108">
+      <g transform="translate(30 30) scale(2)">
+        <path d="M20.57,14.86L22,13.43 20.57,12 17,15.57 8.43,7 12,3.43 10.57,2 9.14,3.43 7.71,2 5.57,4.14 4.14,2.71 2.71,4.14l1.43,1.43L2,7.71l1.43,1.43L2,10.57 3.43,12 7,8.43 15.57,17 12,20.57 13.43,22l1.43,-1.43L16.29,22l2.14,-2.14 1.43,1.43 1.43,-1.43 -1.43,-1.43L22,16.29z"/>
+      </g>
+    </symbol>
+    <clipPath id="circle"><circle cx="54" cy="54" r="54"/></clipPath>
+    <clipPath id="squircle"><rect width="108" height="108" rx="34"/></clipPath>
+    <clipPath id="square"><rect width="108" height="108" rx="12"/></clipPath>
+  </defs>
+</svg>
+
+<div class="row">
+  <figure>
+    <svg width="96" height="96" viewBox="0 0 108 108" role="img" aria-label="Icono circular">
+      <g clip-path="url(#circle)"><rect width="108" height="108" fill="#1c1c1c"/><use href="#fg" fill="#4a8de6"/></g>
+    </svg>
+    <figcaption><b>Círculo</b>Pixel y otros</figcaption>
+  </figure>
+  <figure>
+    <svg width="96" height="96" viewBox="0 0 108 108" role="img" aria-label="Icono cuadrado redondeado">
+      <g clip-path="url(#squircle)"><rect width="108" height="108" fill="#1c1c1c"/><use href="#fg" fill="#4a8de6"/></g>
+    </svg>
+    <figcaption><b>Cuadrado redondeado</b>Samsung One UI</figcaption>
+  </figure>
+  <figure>
+    <svg width="96" height="96" viewBox="0 0 108 108" role="img" aria-label="Icono casi cuadrado">
+      <g clip-path="url(#square)"><rect width="108" height="108" fill="#1c1c1c"/><use href="#fg" fill="#4a8de6"/></g>
+    </svg>
+    <figcaption><b>Casi cuadrado</b>Otros lanzadores</figcaption>
+  </figure>
+  <figure class="wall">
+    <svg width="96" height="96" viewBox="0 0 108 108" role="img" aria-label="Icono temático monocromo">
+      <g clip-path="url(#squircle)"><rect width="108" height="108" fill="#d6e3ff"/><use href="#fg" fill="#1b3a6b"/></g>
+    </svg>
+    <figcaption><b style="color:#ffffff">Temático</b>Android 13+ (colores del fondo)</figcaption>
+  </figure>
+</div>
+</body>
+</html>

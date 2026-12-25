@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="es" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MyGym · Maqueta interactiva</title>
+<style>
+:root {
+  --page: #f2f2f2;
+  --card: #ffffff;
+  --elev: #e6e6e6;
+  --btn: #ffffff;
+  --btn-hover: #e6e6e6;
+  --border: #b2b2b2;
+  --border-soft: #d6d6d6;
+  --text: #262626;
+  --text-2: #4d4d4d;
+  --accent: #1c69d4;
+  --accent-hover: #155bb8;
+  --success: #00823b;
+  --font: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+}
+[data-theme="dark"] {
+  --page: #1c1c1c;
+  --card: #2a2a2a;
+  --elev: #3a3a3a;
+  --btn: #444444;
+  --btn-hover: #555555;
+  --border: #8c8c8c;
+  --border-soft: #4d4d4d;
+  --text: #ffffff;
+  --text-2: #d0d0d0;
+  --accent: #4a8de6;
+  --accent-hover: #6aa3ee;
+  --success: #2ebd6b;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; font: 16px/1.5 var(--font); background: var(--page); color: var(--text);
+  min-height: 100vh; display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 16px;
+}
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button { font: inherit; color: inherit; cursor: pointer; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- Toolbar (outside phone) ---------- */
+.toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; max-width: 640px; }
+.seg { display: inline-flex; border: 1px solid var(--border); }
+.seg button { background: var(--btn); border: 0; padding: 10px 16px; min-height: 44px; font-weight: 400; }
+.seg button + button { border-left: 1px solid var(--border); }
+.seg button[aria-pressed="true"] { background: var(--accent); color: #ffffff; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+.btn {
+  background: var(--btn); border: 1px solid var(--border); color: var(--text);
+  padding: 10px 16px; min-height: 44px; min-width: 44px; border-radius: 8px;
+}
+.btn:hover { background: var(--btn-hover); }
+.btn.primary { background: var(--accent); border-color: var(--accent-hover); color: #ffffff; font-weight: 700; }
+.btn.primary:hover { background: var(--accent-hover); }
+.btn.danger { border-color: #c91432; }
+[data-theme="dark"] .btn.danger { border-color: #e84060; }
+.hint { color: var(--text-2); font-size: 14px; text-align: center; max-width: 560px; margin: 0; }
+
+/* ---------- Phone ---------- */
+.phone {
+  width: 390px; max-width: 100%; height: 780px; border: 10px solid #000; border-radius: 40px;
+  overflow: hidden; position: relative; background: var(--page); box-shadow: 0 0 0 1px var(--border);
+}
+.statusbar { height: 28px; display: flex; justify-content: space-between; align-items: center; padding: 0 20px; font-size: 13px; font-weight: 700; flex: none; }
+.screen { position: absolute; inset: 0; display: flex; flex-direction: column; }
+.screen[hidden] { display: none; }
+
+/* ---------- App screen ---------- */
+.topbar { display: flex; align-items: center; justify-content: space-between; padding: 4px 8px 4px 20px; flex: none; position: relative; }
+.topbar h1 { margin: 0; font-size: 22px; font-weight: 700; }
+.icon-btn {
+  width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center;
+  background: var(--btn); border: 1px solid var(--border); border-radius: 50%; font-size: 20px; line-height: 1;
+}
+[data-theme="dark"] .icon-btn { color: #ffffff; }
+.icon-btn:hover { background: var(--btn-hover); }
+.menu {
+  position: absolute; right: 12px; top: 52px; background: var(--card); border: 1px solid var(--border);
+  border-radius: 8px; z-index: 5; min-width: 220px; padding: 4px; box-shadow: 0 4px 16px rgba(0,0,0,.3);
+}
+.menu button { display: block; width: 100%; text-align: left; background: transparent; border: 0; padding: 12px; min-height: 44px; border-radius: 6px; }
+.menu button:hover { background: var(--elev); }
+.menu button:disabled { color: var(--text-2); cursor: not-allowed; text-decoration: line-through; }
+
+.tabs { display: flex; overflow-x: auto; flex: none; border-bottom: 1px solid var(--border-soft); }
+/* Scrollbars hidden: content scrolls by touch, like on Android. */
+.tabs, .list, .modal, .widget .wl { scrollbar-width: none; }
+.tabs::-webkit-scrollbar, .list::-webkit-scrollbar, .modal::-webkit-scrollbar, .widget .wl::-webkit-scrollbar { display: none; }
+.day-title { margin: 0; padding: 12px 16px 0; font-size: 20px; font-weight: 700; }
+.modes { display: flex; gap: 6px; margin-bottom: 10px; border: 0; padding: 0; }
+.modes legend { font-size: 13px; font-weight: 700; color: var(--text-2); padding: 0 0 2px; }
+.modes .opts { display: flex; gap: 6px; width: 100%; }
+.modes label { flex: 1; position: relative; }
+.modes input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.modes span { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 4px; text-align: center; font-size: 14px; border: 1px solid var(--border); border-radius: 8px; background: var(--btn); }
+.modes input:checked + span { background: var(--accent); border-color: var(--accent-hover); color: #ffffff; font-weight: 700; }
+.modes input:checked + span::before { content: '\2713\00a0'; }
+.modes input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+.tabs button {
+  flex: none; background: transparent; border: 0; border-bottom: 3px solid transparent; padding: 10px 14px; min-height: 44px;
+  white-space: nowrap; color: var(--text-2);
+}
+.tabs button[aria-selected="true"] { color: var(--text); font-weight: 700; border-bottom-color: var(--accent); }
+
+.list { flex: 1; overflow-y: auto; padding: 12px 14px 88px; display: flex; flex-direction: column; gap: 10px; }
+.ex-card { background: var(--card); border: 1px solid var(--border-soft); border-radius: 12px; padding: 10px 10px 12px; }
+.ex-head { display: flex; align-items: center; gap: 4px; }
+.ex-main { flex: 1; min-width: 0; padding-left: 8px; }
+.ex-name { font-weight: 700; }
+.ex-meta { font-size: 14px; color: var(--text-2); }
+.weight-row { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+.weight-row .btn { padding: 8px 10px; flex: none; min-width: 64px; }
+.weight-val { flex: 1; text-align: center; font-weight: 700; }
+.goal { display: block; font-weight: 400; font-size: 13px; color: var(--text-2); }
+.ex-notes { font-size: 13px; color: var(--text-2); margin: 8px 4px 0; }
+.fab {
+  position: absolute; right: 16px; bottom: 16px; width: 56px; height: 56px; border-radius: 16px; font-size: 28px; line-height: 1;
+  background: var(--accent); color: #ffffff; border: 1px solid var(--accent-hover); box-shadow: 0 4px 12px rgba(0,0,0,.35);
+}
+.fab:hover { background: var(--accent-hover); }
+
+/* ---------- Modal ---------- */
+.scrim { position: absolute; inset: 0; background: rgba(0,0,0,.6); display: flex; align-items: center; justify-content: center; padding: 14px; z-index: 10; }
+.modal { background: var(--card); border: 1px solid var(--border); border-radius: 16px; width: 100%; max-height: 100%; overflow-y: auto; padding: 18px; }
+.modal h2 { margin: 0 0 12px; font-size: 20px; }
+.field { display: flex; flex-direction: column; gap: 2px; margin-bottom: 10px; flex: 1; }
+.field label { font-size: 13px; font-weight: 700; color: var(--text-2); }
+.field input, .field textarea {
+  font: inherit; min-height: 44px; padding: 8px 10px; background: var(--card); color: var(--text);
+  border: 1px solid var(--border); border-radius: 6px; width: 100%;
+}
+.row2 { display: flex; gap: 8px; }
+.modal-actions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; margin-top: 6px; }
+
+/* ---------- Lock screen ---------- */
+.lock { background: linear-gradient(180deg, #000000 0%, #262626 100%); color: #ffffff; }
+.lock .clock { text-align: center; margin-top: 28px; }
+.lock .clock .time { font-size: 72px; font-weight: 300; line-height: 1; }
+.lock .clock .date { font-size: 16px; color: #d6d6d6; margin-top: 6px; }
+.notif-wrap { padding: 20px 12px; margin-top: auto; margin-bottom: 40px; display: flex; flex-direction: column; gap: 8px; }
+.notif {
+  background: #1a1a1a; border: 1px solid #666666; border-radius: 20px; padding: 14px; color: #ffffff;
+}
+.notif .app { font-size: 12px; color: #d6d6d6; display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+.notif h3 { margin: 0; font-size: 16px; }
+.notif .sub { font-size: 13px; color: #d6d6d6; margin-bottom: 6px; }
+.notif ul { list-style: none; margin: 0 0 10px; padding: 0; font-size: 14px; }
+.notif li { padding: 2px 0; }
+.notif .acts { display: flex; gap: 8px; border-top: 1px solid #4d4d4d; padding-top: 8px; }
+.notif .acts button {
+  flex: 1; background: #2a2a2a; color: #ffffff; border: 1px solid #808080; border-radius: 10px; min-height: 44px;
+}
+.notif .acts button:hover { background: #4d4d4d; }
+.lock-note { color: #d6d6d6; font-size: 12px; text-align: center; margin: 0; }
+
+/* ---------- Home with widget ---------- */
+.home { background: linear-gradient(160deg, #1a1a1a 0%, #4d4d4d 100%); color: #ffffff; padding: 0 0 12px; }
+.home .grid { padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+.widget {
+  background: var(--card); color: var(--text); border-radius: 24px; padding: 8px; border: 1px solid var(--border);
+  height: 300px; display: flex; flex-direction: column; overflow: hidden;
+}
+.widget .wh { display: flex; align-items: center; }
+.widget .wh .nav { width: 44px; height: 44px; background: transparent; border: 0; font-size: 28px; font-weight: 700; color: var(--accent); flex: none; }
+.widget .wh .nav:hover { background: var(--elev); border-radius: 50%; }
+.widget .wh .title { flex: 1; min-width: 0; text-align: left; background: transparent; border: 0; padding: 0 4px; }
+.widget .wh .title b { display: block; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.widget .wh .title small { color: var(--text-2); font-size: 11px; }
+.widget .wl { flex: 1; overflow-y: auto; }
+.widget .wl .wr { display: flex; align-items: center; gap: 8px; padding: 6px 10px; font-size: 13px; }
+.widget .wl .wr .t { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.widget .wl .wr .s { color: var(--text-2); flex: none; font-size: 12px; }
+.apps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.apps div { text-align: center; font-size: 11px; color: #d6d6d6; }
+.apps i { display: block; width: 48px; height: 48px; margin: 0 auto 4px; border-radius: 14px; background: #4d4d4d; border: 1px solid #808080; }
+</style>
+</head>
+<body>
+
+<div class="toolbar" role="toolbar" aria-label="Controles de la maqueta">
+  <div class="seg" role="group" aria-label="Pantalla">
+    <button data-a="view" data-id="app" aria-pressed="true">App</button>
+    <button data-a="view" data-id="lock" aria-pressed="false">Bloqueo</button>
+    <button data-a="view" data-id="widget" aria-pressed="false">Widget</button>
+  </div>
+  <button class="btn" data-a="theme" aria-label="Cambiar tema claro/oscuro (Alt+D)" title="Alt+D"><span id="theme-icon">☾</span> Tema</button>
+  <button class="btn" data-a="reset">↺ Restablecer demo</button>
+</div>
+<p class="hint">Maqueta HTML de la app Android. Los tres modos comparten los mismos datos: cambia de día en cualquiera de ellos y los otros te siguen.</p>
+
+<main class="phone" aria-label="Maqueta del móvil">
+  <section class="screen" id="v-app" aria-label="Aplicación"></section>
+  <section class="screen lock" id="v-lock" aria-label="Pantalla de bloqueo" hidden></section>
+  <section class="screen home" id="v-widget" aria-label="Pantalla de inicio con widget" hidden></section>
+</main>
+
+<script>
+'use strict';
+const KEY = 'mygym-preview-v3';
+const uid = () => Math.random().toString(36).slice(2, 10);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmt = n => (Number.isInteger(n) ? String(n) : String(n));
+const MODES = {
+  total: { chip: 'Total', caption: 'peso total', suffix: '' },
+  side: { chip: 'Por lado', caption: 'por lado', suffix: '/lado' },
+  dumbbell: { chip: 'Mancuerna', caption: 'por mancuerna', suffix: '/manc.' },
+};
+const ex = (name, sets, reps, rir, rest, w = null, notes = '', mode = 'total') =>
+  ({ id: uid(), name, sets, reps, rir, rest, weightKg: w, weightMode: mode, notes });
+
+function defaultPlan() {
+  return {
+    idx: 0,
+    days: [
+      { id: uid(), name: 'Día 1 - Upper Strength', exercises: [
+        ex('Barbell Bench Press (o DB)', 4, '5', '2', '2-3 min', 27.5, 'Calentamiento: 0kg×15 → 20kg×5', 'side'),
+        ex('Dominadas lastradas/asistidas', 4, '5-6', '2', '2-3 min', null, 'Asistencia: -15 a -17.5 kg'),
+        ex('Overhead Press', 3, '6-8', '2', '2 min', 24),
+        ex('Remo con apoyo o barra', 3, '8-10', '2', '90-120 s', null, 'Empezar moderado y calibrar'),
+        ex('Face Pulls', 3, '15', '1-2', '60 s', null, 'Ligero, salud del hombro'),
+        ex('Elev. piernas colgado / Plancha lastrada', 3, '10-12 / 45-60 s', '1', '60 s'),
+      ] },
+      { id: uid(), name: 'Día 2 - Lower Strength', exercises: [
+        ex('Back Squat', 4, '5', '2', '2-3 min', 80),
+        ex('Peso muerto rumano', 3, '8-10', '2', '2 min', 60),
+        ex('Prensa de piernas', 3, '10-12', '2', '90 s', 100),
+        ex('Curl femoral (tumbado/sentado)', 3, '10-12', '1-2', '60-90 s', 40),
+        ex('Gemelo de pie', 4, '12-15', '1', '60 s'),
+        ex('Core lastrado (rueda/polea)', 3, '15', '1-2', '60 s'),
+      ] },
+      { id: uid(), name: 'Día 3 - Upper Hypertrophy', exercises: [
+        ex('Press inclinado con mancuernas', 4, '8-10', '2', '90 s', 26, 'Calentamiento: 12kg×10-12 → 20kg×5 → 23kg×3', 'dumbbell'),
+        ex('Remo sentado en polea', 4, '10-12', '2', '90 s', 60, 'Calentamiento: 40kg×10 → 50kg×5'),
+        ex('Elevaciones laterales', 4, '12-15', '1', '60 s', 8, '', 'dumbbell'),
+        ex('Jalón al pecho', 3, '10-12', '2', '90 s'),
+        ex('Curl de bíceps con mancuernas', 3, '10-12', '1-2', '60 s'),
+        ex('Tríceps polea / sobre cabeza', 3, '10-12', '1-2', '60 s'),
+        ex('Plancha / core anti-rotación', 3, '45-60 s', '', '60 s'),
+      ] },
+      { id: uid(), name: 'Día 4 - Lower Hypertrophy', exercises: [
+        ex('Peso muerto (convencional o trap bar)', 4, '5', '2', '2-3 min', 85, 'Punto de partida: 85-90 kg'),
+        ex('Sentadilla búlgara', 3, '10-12/pierna', '2', '90 s', null, 'Mancuerna en mano'),
+        ex('Extensión de cuádriceps', 3, '12-15', '1-2', '60-90 s'),
+        ex('Curl femoral sentado', 3, '12-15', '1-2', '60-90 s'),
+        ex('Gemelo sentado', 3, '15', '1', '60 s'),
+        ex('Finisher: cinta inclinada o bici suave', 1, '10-15 min', '', '', null, 'Zona 2, no esfuerzo máximo'),
+      ] },
+      { id: uid(), name: 'Día 5 - Brazos y hombros (opc.)', exercises: [
+        ex('Arnold Press o press hombro DB', 3, '10-12', '2', '90 s'),
+        ex('Elevaciones laterales', 3, '15-20', '1', '60 s'),
+        ex('Press cerrado o fondos', 3, '8-12', '1-2', '90 s'),
+        ex('Curl barra EZ o DB', 3, '10-12', '1-2', '60 s'),
+        ex('Curl martillo', 3, '12', '1', '60 s'),
+        ex('Tríceps en polea', 3, '12-15', '1', '60 s'),
+        ex('Circuito core', 3, 'ronda', '', '45 s'),
+        ex('Paseo o bici suave', 1, '20-30 min', '', ''),
+      ] },
+    ],
+  };
+}
+
+let plan = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || defaultPlan(); } catch { return defaultPlan(); } })();
+let view = 'app';
+let menuOpen = false;
+let modal = null; // {type:'ex', id|null} | {type:'name', mode} | {type:'confirm'}
+
+const save = () => localStorage.setItem(KEY, JSON.stringify(plan));
+const curDay = () => plan.days[plan.idx];
+const summary = e => `${e.sets}x${e.reps}${e.weightKg != null ? ' · ' + fmt(e.weightKg) + ' kg' + (MODES[e.weightMode]?.suffix ?? '') : ''}`;
+const findEx = id => plan.days.flatMap(d => d.exercises).find(e => e.id === id);
+
+/* ---------- Renderers ---------- */
+function renderApp() {
+  const day = curDay();
+  const tabs = plan.days.map((d, i) =>
+    `<button role="tab" data-a="tab" data-id="${i}" aria-selected="${i === plan.idx}">${esc(d.name.split(' - ')[0])}</button>`).join('');
+  const dayTitle = day.name.includes(' - ') ? day.name : '';
+  const cards = day.exercises.map(e => {
+    const meta = [`${e.sets} x ${esc(e.reps)}`, e.rest && `descanso ${esc(e.rest)}`].filter(Boolean).join(' · ');
+    const goal = e.weightKg != null ? `<span class="goal">${MODES[e.weightMode]?.caption ?? 'peso total'}</span>` : '';
+    return `<article class="ex-card">
+      <div class="ex-head">
+        <div class="ex-main"><div class="ex-name">${esc(e.name)}</div><div class="ex-meta">${meta}</div></div>
+        <button class="icon-btn" data-a="edit" data-id="${e.id}" aria-label="Editar ${esc(e.name)}">✎</button>
+      </div>
+      <div class="weight-row">
+        <button class="btn" data-a="w" data-id="${e.id}" data-d="-0.5" aria-label="Bajar 0,5 kg">−0.5</button>
+        <div class="weight-val">${e.weightKg != null ? fmt(e.weightKg) + ' kg' : 'Sin peso'}${goal}</div>
+        <button class="btn" data-a="w" data-id="${e.id}" data-d="0.5" aria-label="Subir 0,5 kg">+0.5</button>
+      </div>
+      ${e.notes ? `<div class="ex-notes">${esc(e.notes)}</div>` : ''}
+    </article>`;
+  }).join('');
+  const menu = menuOpen ? `<div class="menu" role="menu">
+      <button role="menuitem" data-a="newday">Nuevo día de entreno</button>
+      <button role="menuitem" data-a="rename">Renombrar este día</button>
+      <button role="menuitem" data-a="delday" ${plan.days.length <= 1 ? 'disabled' : ''}>Eliminar este día</button></div>` : '';
+  $('v-app').innerHTML = `
+    <div class="statusbar" aria-hidden="true"><span>9:41</span><span>▲ ◼ 87%</span></div>
+    <div class="topbar"><h1>MyGym</h1>
+      <button class="icon-btn" data-a="menu" aria-haspopup="menu" aria-expanded="${menuOpen}" aria-label="Más opciones">⋮</button>${menu}</div>
+    <div class="tabs" role="tablist" aria-label="Días de entreno">${tabs}</div>
+    ${dayTitle ? `<h2 class="day-title">${esc(dayTitle)}</h2>` : ''}
+    <div class="list">${cards || '<p class="hint">Este día no tiene ejercicios. Pulsa + para añadir.</p>'}</div>
+    <button class="fab" data-a="add" aria-label="Añadir ejercicio">+</button>
+    ${renderModal()}`;
+}
+
+function renderModal() {
+  if (!modal) return '';
+  if (modal.type === 'ex') {
+    const e = modal.id ? findEx(modal.id) : { name: '', sets: 3, reps: '8-10', rest: '90 s', weightKg: '', weightMode: 'total', notes: '' };
+    const v = x => esc(x ?? '');
+    return `<div class="scrim"><form class="modal" role="dialog" aria-modal="true" aria-labelledby="mt" data-form="ex">
+      <h2 id="mt">${modal.id ? 'Editar ejercicio' : 'Nuevo ejercicio'}</h2>
+      <div class="field"><label for="f-name">Nombre</label><input id="f-name" name="name" required value="${v(e.name)}"></div>
+      <div class="row2"><div class="field"><label for="f-sets">Series</label><input id="f-sets" name="sets" inputmode="numeric" value="${v(e.sets)}"></div>
+        <div class="field"><label for="f-reps">Reps</label><input id="f-reps" name="reps" value="${v(e.reps)}"></div></div>
+      <div class="field"><label for="f-rest">Descanso</label><input id="f-rest" name="rest" value="${v(e.rest)}"></div>
+      <div class="field"><label for="f-w">Peso (kg)</label><input id="f-w" name="weightKg" inputmode="decimal" value="${v(e.weightKg)}"></div>
+      <fieldset class="modes"><legend>El peso indicado es…</legend><div class="opts">
+        ${Object.entries(MODES).map(([k, m]) => `<label><input type="radio" name="mode" value="${k}" ${(e.weightMode ?? 'total') === k ? 'checked' : ''}><span>${m.chip}</span></label>`).join('')}
+      </div></fieldset>
+      <div class="field"><label for="f-n">Notas</label><textarea id="f-n" name="notes" rows="2">${v(e.notes)}</textarea></div>
+      <div class="modal-actions">
+        ${modal.id ? '<button type="button" class="btn danger" data-a="delex">✕ Eliminar</button>' : ''}
+        <button type="button" class="btn" data-a="cancel">Cancelar</button>
+        <button type="submit" class="btn primary">Guardar</button></div></form></div>`;
+  }
+  if (modal.type === 'name') {
+    return `<div class="scrim"><form class="modal" role="dialog" aria-modal="true" aria-labelledby="mt" data-form="name">
+      <h2 id="mt">${modal.mode === 'new' ? 'Nuevo día' : 'Renombrar día'}</h2>
+      <div class="field"><label for="f-dn">Nombre</label><input id="f-dn" name="name" required value="${modal.mode === 'new' ? '' : esc(curDay().name)}"></div>
+      <div class="modal-actions"><button type="button" class="btn" data-a="cancel">Cancelar</button><button type="submit" class="btn primary">Guardar</button></div></form></div>`;
+  }
+  return `<div class="scrim"><div class="modal" role="alertdialog" aria-modal="true" aria-labelledby="mt">
+      <h2 id="mt">Eliminar "${esc(curDay().name)}"</h2><p>Se borrarán todos sus ejercicios.</p>
+      <div class="modal-actions"><button class="btn" data-a="cancel">Cancelar</button><button class="btn danger" data-a="confirmdel">✕ Eliminar</button></div></div></div>`;
+}
+
+function renderLock() {
+  const day = curDay();
+  const lines = day.exercises.map(e => `<li>• ${esc(e.name)} · ${esc(summary(e))}</li>`).join('');
+  $('v-lock').innerHTML = `
+    <div class="statusbar" aria-hidden="true"><span></span><span>▲ ◼ 87%</span></div>
+    <div class="clock"><div class="time">9:41</div><div class="date">miércoles, 24 de diciembre</div></div>
+    <div class="notif-wrap">
+      <div class="notif" role="group" aria-label="Notificación de entreno">
+        <div class="app"><span aria-hidden="true">🏋</span> MyGym · ahora</div>
+        <h3>${esc(day.name)} (${plan.idx + 1}/${plan.days.length})</h3>
+        <div class="sub">${day.exercises.length} ejercicios</div>
+        <ul>${lines}</ul>
+        <div class="acts"><button data-a="prev">‹ Anterior</button><button data-a="next">Siguiente ›</button></div>
+      </div>
+      <p class="lock-note">Notificación fija (no se puede descartar). En Samsung: Ajustes → Pantalla de bloqueo → Notificaciones → Detalles.</p>
+    </div>`;
+}
+
+function renderWidget() {
+  const day = curDay();
+  const rows = day.exercises.map(e => `<div class="wr"><span class="t">${esc(e.name)}</span><span class="s">${esc(summary(e))}</span></div>`).join('');
+  $('v-widget').innerHTML = `
+    <div class="statusbar" aria-hidden="true"><span>9:41</span><span>▲ ◼ 87%</span></div>
+    <div class="grid">
+      <div class="widget" role="group" aria-label="Widget entreno de hoy">
+        <div class="wh">
+          <button class="nav" data-a="prev" aria-label="Día anterior">‹</button>
+          <button class="title" data-a="open" aria-label="Abrir app"><b>${esc(day.name)}</b><small>${plan.idx + 1}/${plan.days.length} · ${day.exercises.length} ejercicios</small></button>
+          <button class="nav" data-a="next" aria-label="Día siguiente">›</button>
+        </div>
+        <div class="wl">${rows}</div>
+      </div>
+      <div class="apps" aria-hidden="true">${['Teléfono', 'Mensajes', 'Cámara', 'Ajustes'].map(n => `<div><i></i>${n}</div>`).join('')}</div>
+    </div>`;
+}
+
+const $ = id => document.getElementById(id);
+
+function render() {
+  // keep scroll + focus across re-renders
+  const list = document.querySelector('#v-app .list'), tabsEl = document.querySelector('#v-app .tabs'), wl = document.querySelector('.widget .wl');
+  const st = { l: list?.scrollTop || 0, t: tabsEl?.scrollLeft || 0, w: wl?.scrollTop || 0 };
+  const a = document.activeElement;
+  const fk = a && a.dataset && a.dataset.a ? { a: a.dataset.a, id: a.dataset.id, d: a.dataset.d, inView: a.closest('section')?.id } : null;
+
+  renderApp(); renderLock(); renderWidget();
+  for (const v of ['app', 'lock', 'widget']) $('v-' + v).hidden = v !== view;
+  document.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === view));
+
+  const l2 = document.querySelector('#v-app .list'); if (l2) l2.scrollTop = st.l;
+  const t2 = document.querySelector('#v-app .tabs'); if (t2) { t2.scrollLeft = st.t; t2.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
+  const w2 = document.querySelector('.widget .wl'); if (w2) w2.scrollTop = st.w;
+
+  if (modal) document.querySelector('.modal input')?.focus();
+  else if (fk) {
+    const sel = `#${fk.inView} [data-a="${fk.a}"]` + (fk.id ? `[data-id="${fk.id}"]` : '') + (fk.d ? `[data-d="${fk.d}"]` : '');
+    document.querySelector(sel)?.focus({ preventScroll: true });
+  }
+  save();
+}
+
+/* ---------- Actions ---------- */
+const shift = d => { plan.idx = (plan.idx + d + plan.days.length) % plan.days.length; };
+const actions = {
+  view: t => { view = t.dataset.id; menuOpen = false; },
+  tab: t => { plan.idx = +t.dataset.id; },
+  w: t => { const e = findEx(t.dataset.id); if (e) e.weightKg = Math.max(0, Math.round(((e.weightKg ?? 0) + +t.dataset.d) * 100) / 100); },
+  edit: t => { modal = { type: 'ex', id: t.dataset.id }; },
+  add: () => { modal = { type: 'ex', id: null }; },
+  menu: () => { menuOpen = !menuOpen; },
+  newday: () => { menuOpen = false; modal = { type: 'name', mode: 'new' }; },
+  rename: () => { menuOpen = false; modal = { type: 'name', mode: 'rename' }; },
+  delday: () => { menuOpen = false; modal = { type: 'confirm' }; },
+  confirmdel: () => { plan.days.splice(plan.idx, 1); plan.idx = Math.min(plan.idx, plan.days.length - 1); modal = null; },
+  delex: () => { curDay().exercises = curDay().exercises.filter(e => e.id !== modal.id); modal = null; },
+  cancel: () => { modal = null; },
+  prev: () => shift(-1),
+  next: () => shift(1),
+  open: () => { view = 'app'; },
+  reset: () => { plan = defaultPlan(); modal = null; menuOpen = false; },
+  theme: () => toggleTheme(),
+};
+
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-a]');
+  if (!t) { if (menuOpen && !e.target.closest('.menu')) { menuOpen = false; render(); } return; }
+  actions[t.dataset.a]?.(t);
+  if (t.dataset.a !== 'theme') render();
+});
+
+document.addEventListener('submit', e => {
+  e.preventDefault();
+  const f = e.target, d = Object.fromEntries(new FormData(f));
+  const num = s => { const n = parseFloat(String(s).replace(',', '.')); return Number.isFinite(n) ? n : null; };
+  if (f.dataset.form === 'ex') {
+    const base = modal.id ? findEx(modal.id) : (() => { const n = ex('', 1, ''); curDay().exercises.push(n); return n; })();
+    Object.assign(base, {
+      name: d.name.trim(), sets: Math.max(1, parseInt(d.sets, 10) || 1), reps: d.reps.trim(),
+      rest: d.rest.trim(), weightKg: num(d.weightKg), weightMode: d.mode || 'total', notes: d.notes.trim(),
+    });
+  } else {
+    const name = d.name.trim();
+    if (modal.mode === 'new') { plan.days.push({ id: uid(), name, exercises: [] }); plan.idx = plan.days.length - 1; }
+    else curDay().name = name;
+  }
+  modal = null; render();
+});
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && (modal || menuOpen)) { modal = null; menuOpen = false; render(); }
+  if (e.altKey && e.key.toLowerCase() === 'd') { e.preventDefault(); toggleTheme(); }
+});
+
+/* ---------- Theme ---------- */
+function applyTheme(t) {
+  document.documentElement.dataset.theme = t;
+  $('theme-icon').textContent = t === 'dark' ? '☀' : '☾';
+}
+function toggleTheme() {
+  const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  localStorage.setItem('mygym-theme', t); applyTheme(t);
+}
+applyTheme(localStorage.getItem('mygym-theme') || 'dark');
+render();
+</script>
+</body>
+</html>

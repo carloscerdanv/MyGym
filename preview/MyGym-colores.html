@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="es" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MyGym · Propuestas de color</title>
+<style>
+:root {
+  --page: #f2f2f2; --card: #ffffff; --elev: #e6e6e6; --btn: #ffffff; --btn-hover: #e6e6e6;
+  --border: #8c8c8c; --border-soft: #d6d6d6; --text: #262626; --text-2: #4d4d4d;
+  --accent: #1c69d4; --accent-hover: #155bb8;
+  --font: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+}
+[data-theme="dark"] {
+  --page: #1c1c1c; --card: #2a2a2a; --elev: #3a3a3a; --btn: #444444; --btn-hover: #555555;
+  --border: #8c8c8c; --border-soft: #4d4d4d; --text: #ffffff; --text-2: #d0d0d0;
+  --accent: #4a8de6; --accent-hover: #6aa3ee;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 16px/1.5 var(--font); background: var(--page); color: var(--text); padding: 16px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+h1 { margin: 0; font-size: 24px; }
+.top { max-width: 1240px; margin: 0 auto 16px; display: flex; flex-direction: column; gap: 10px; }
+.top p { margin: 0; color: var(--text-2); max-width: 820px; }
+.ctrl { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
+.btn, select {
+  background: var(--btn); border: 1px solid var(--border); border-radius: 8px; padding: 8px 14px; min-height: 44px; min-width: 44px;
+}
+.btn:hover { background: var(--btn-hover); }
+.btn.primary { background: var(--accent); border-color: var(--accent-hover); color: #ffffff; font-weight: 700; }
+.fld { display: flex; flex-direction: column; gap: 2px; }
+.fld label { font-size: 13px; font-weight: 700; color: var(--text-2); }
+.grid { max-width: 1240px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 14px; }
+
+/* ---------- Tarjeta de propuesta ---------- */
+.opt { background: var(--page); border: 1px solid var(--border-soft); border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+.opt.fav { outline: 3px solid var(--accent); outline-offset: 2px; }
+.opt-h { display: flex; align-items: flex-start; gap: 10px; }
+.opt-h .tt { flex: 1; min-width: 0; }
+.opt-h h2 { margin: 0; font-size: 18px; }
+.opt-h p { margin: 2px 0 0; font-size: 13px; color: var(--text-2); }
+.letter {
+  width: 34px; height: 34px; flex: none; border-radius: 10px; background: var(--text); color: var(--page);
+  display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 18px;
+}
+
+/* Muestras / leyenda */
+.legend { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; font-size: 13px; }
+.legend span { display: flex; align-items: center; gap: 8px; }
+.sw {
+  width: 36px; height: 24px; flex: none; border-radius: 7px; border: 1px solid var(--border);
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.sw b { background: var(--card); color: var(--text); border-radius: 4px; padding: 0 5px; font-size: 12px; line-height: 16px; }
+.f-strength { background: var(--cs); }
+.f-cardio { background: var(--cc); }
+.f-hiit { background: var(--ch); }
+.f-activity { background: var(--ca); }
+
+/* Calendario */
+.mh { margin: 0; font-size: 15px; text-align: center; }
+.cal-h, .cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.cal-h span { text-align: center; font-size: 12px; font-weight: 700; color: var(--text-2); }
+.day {
+  position: relative; overflow: hidden; min-height: 48px; background: var(--card); border: 1px solid var(--border-soft);
+  border-radius: 10px; font-size: 13px;
+}
+.day.empty { visibility: hidden; border: 0; }
+.day.has { border-color: var(--border); }
+.day.fut { opacity: .5; }
+.day .fill, .day .fill i { position: absolute; inset: 0; display: block; }
+.day .n {
+  position: absolute; top: 3px; left: 3px; z-index: 1; min-width: 20px; height: 20px; padding: 0 4px; border-radius: 10px;
+  display: inline-flex; align-items: center; justify-content: center; line-height: 1;
+}
+.day.has .n { background: var(--card); color: var(--text); border: 1px solid var(--border); font-weight: 700; }
+.day .lt {
+  position: absolute; right: 3px; bottom: 3px; z-index: 1; padding: 2px 4px; border-radius: 6px; line-height: 1;
+  font-size: 11px; font-weight: 700; letter-spacing: 1px; background: var(--card); color: var(--text); border: 1px solid var(--border);
+}
+.day.today::after { content: ''; position: absolute; inset: 0; border-radius: 9px; box-shadow: inset 0 0 0 3px var(--text); z-index: 2; }
+.day.sel { outline: 3px solid var(--accent); outline-offset: 1px; }
+
+/* Detalle del día */
+.detail { background: var(--card); border: 1px solid var(--border-soft); border-radius: 12px; padding: 10px; }
+.detail h3 { margin: 0 0 6px; font-size: 14px; }
+.entries { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.entries li {
+  display: flex; align-items: center; gap: 8px; min-height: 44px; border: 1px solid var(--border-soft); border-left-width: 6px;
+  border-radius: 8px; padding: 2px 8px; font-size: 14px;
+}
+.entries li small { display: block; color: var(--text-2); font-size: 12px; }
+.e-strength { border-left-color: var(--cs); } .e-cardio { border-left-color: var(--cc); }
+.e-hiit { border-left-color: var(--ch); } .e-activity { border-left-color: var(--ca); }
+.bd {
+  display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; flex: none; font-size: 12px; font-weight: 700;
+  line-height: 1; border: 1px solid var(--border);
+}
+.bd-strength { background: var(--cs); color: var(--fs); border-radius: 5px; }
+.bd-cardio { background: var(--cc); color: var(--fc); border-radius: 50%; }
+.bd-hiit { background: var(--ch); color: var(--fh); border: 0; clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%); }
+.bd-activity { background: var(--ca); color: var(--fa); border-radius: 9px 3px; }
+
+/* Vista año (mini) */
+.yrow { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.ym { background: var(--card); border: 1px solid var(--border-soft); border-radius: 8px; padding: 5px; }
+.ym b { font-size: 11px; display: block; margin-bottom: 3px; }
+.ym .g { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+.yc { aspect-ratio: 1; border-radius: 2px; background: var(--elev); display: flex; overflow: hidden; border: 1px solid var(--border-soft); }
+.yc i { flex: 1; display: block; }
+.pick { align-self: stretch; }
+.note { max-width: 1240px; margin: 16px auto 0; color: var(--text-2); font-size: 14px; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <filter id="cvd-prot" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0.567 0.433 0 0 0  0.558 0.442 0 0 0  0 0.242 0.758 0 0  0 0 0 1 0"/></filter>
+    <filter id="cvd-deut" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0.625 0.375 0 0 0  0.7 0.3 0 0 0  0 0.3 0.7 0 0  0 0 0 1 0"/></filter>
+    <filter id="cvd-trit" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0.95 0.05 0 0 0  0 0.433 0.567 0 0  0 0.475 0.525 0 0  0 0 0 1 0"/></filter>
+    <filter id="cvd-gray" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0.299 0.587 0.114 0 0  0.299 0.587 0.114 0 0  0.299 0.587 0.114 0 0  0 0 0 1 0"/></filter>
+  </defs>
+</svg>
+
+<header class="top">
+  <h1>MyGym · Propuestas de color</h1>
+  <p>Cinco paletas sin texturas: cada día se rellena de un color liso. Cuando hay varios tipos, el día se divide en franjas diagonales. Como apoyo para el daltonismo, cada día lleva abajo la letra del tipo (F, C, H, A). Mira cada una en claro y oscuro, y prueba la simulación de daltonismo.</p>
+  <div class="ctrl">
+    <button class="btn" id="theme" aria-label="Cambiar tema claro/oscuro (Alt+D)" title="Alt+D"><span id="theme-icon">☀</span> Tema</button>
+    <div class="fld"><label for="cvd">Simular visión</label>
+      <select id="cvd">
+        <option value="none">Normal</option>
+        <option value="cvd-prot">Protanopia (sin rojo)</option>
+        <option value="cvd-deut">Deuteranopia (sin verde)</option>
+        <option value="cvd-trit">Tritanopia (sin azul)</option>
+        <option value="cvd-gray">Escala de grises</option>
+      </select></div>
+  </div>
+</header>
+
+<main class="grid" id="grid"></main>
+<p class="note">Dime la letra de la que más te guste (o mezcla: «la B pero con el HIIT de la C»). Las pasteles (E) son las más suaves pero también las de menos contraste en modo claro.</p>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const ORDER = ['strength', 'cardio', 'hiit', 'activity'];
+const CATS = { strength: ['F', 'Fuerza'], cardio: ['C', 'Cardio'], hiit: ['H', 'HIIT'], activity: ['A', 'Actividad'] };
+const KEYS = { s: 'strength', c: 'cardio', h: 'hiit', a: 'activity' };
+const SHORT = { strength: 's', cardio: 'c', hiit: 'h', activity: 'a' };
+
+/* fg = color del texto sobre cada relleno (para las insignias pequeñas del detalle) */
+const OPTS = [
+  { id: 'A', name: 'Océano suave', desc: 'Azul, turquesa, coral y arena. Fresca y tranquila.',
+    light: { s: '#5B84D6', c: '#3AA6A0', h: '#E26D6D', a: '#E5B25D' }, dark: { s: '#7FA2E8', c: '#5CC2BB', h: '#F08A8A', a: '#F0C877' } },
+  { id: 'B', name: 'Atardecer', desc: 'Índigo, cian, frambuesa y albaricoque. Más cálida y con carácter.',
+    light: { s: '#6C63C7', c: '#2E9FB5', h: '#D9546F', a: '#EBA256' }, dark: { s: '#9A92E6', c: '#54C0D3', h: '#F27C95', a: '#F5BC7A' } },
+  { id: 'C', name: 'Naturaleza', desc: 'Azul pizarra, salvia, terracota y mostaza. Tonos tierra apagados.',
+    light: { s: '#4F7396', c: '#5E9C76', h: '#C8613F', a: '#D9A441' }, dark: { s: '#7FA3C4', c: '#86C29C', h: '#E58A68', a: '#EBC163' } },
+  { id: 'D', name: 'Daltonismo seguro', desc: 'Basada en la paleta Okabe-Ito, suavizada. Se distingue bien incluso sin ver rojo o verde.',
+    light: { s: '#3D7FC4', c: '#1F9E86', h: '#D9622B', a: '#E0A82E' }, dark: { s: '#6FA8E8', c: '#3FC2A6', h: '#F08550', a: '#F2C14E' } },
+  { id: 'E', name: 'Pastel', desc: 'Lila-azul, menta, rosa y vainilla. La más suave a la vista.',
+    light: { s: '#9DB8F2', c: '#8FD6CA', h: '#F4A0AA', a: '#F5D285' }, dark: { s: '#8FA9E6', c: '#7CCDBF', h: '#EE919C', a: '#EFCB78' } },
+];
+
+/** Luminancia relativa → color de texto legible (negro/blanco) sobre un relleno. */
+function lum(hex) {
+  const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.substr(i, 2), 16) / 255).map(v => v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+const fg = hex => (lum(hex) > 0.35 ? '#000000' : '#ffffff');
+
+/* Franja diagonal i de n dentro de un cuadrado (clip-path) */
+function bandClip(i, n) {
+  if (n === 1) return 'none';
+  const t0 = (2 * i) / n, t1 = (2 * (i + 1)) / n + (i < n - 1 ? 0.03 : 0);
+  const clip = (poly, f) => {
+    const out = [];
+    poly.forEach((a, k) => {
+      const b = poly[(k + 1) % poly.length], fa = f(a), fb = f(b);
+      if (fa >= 0) out.push(a);
+      if ((fa >= 0) !== (fb >= 0)) { const s = fa / (fa - fb); out.push([a[0] + (b[0] - a[0]) * s, a[1] + (b[1] - a[1]) * s]); }
+    });
+    return out;
+  };
+  let p = clip([[0, 0], [1, 0], [1, 1], [0, 1]], q => q[0] + q[1] - t0);
+  p = clip(p, q => t1 - q[0] - q[1]);
+  return 'polygon(' + p.map(q => `${(q[0] * 100).toFixed(1)}% ${(q[1] * 100).toFixed(1)}%`).join(',') + ')';
+}
+
+/* Diciembre 2026: datos de ejemplo (letras en orden F, C, H, A) */
+const Y = 2026, M = 11, TODAY = 24;
+const SAMPLE = { 1: 's', 2: 's', 3: 'c', 4: 's', 5: 'a', 7: 's', 8: 's', 9: 'h', 10: 'sc', 11: 's', 12: 'ca', 13: 'a', 14: 's', 15: 's', 16: 'h', 17: 's', 18: 'sh', 20: 'scha', 21: 's', 22: 's', 23: 'h', 24: 'sha' };
+const WD = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
+
+function calendar() {
+  const lead = (new Date(Y, M, 1).getDay() + 6) % 7, dim = new Date(Y, M + 1, 0).getDate();
+  let cells = '';
+  for (let i = 0; i < lead; i++) cells += '<span class="day empty" aria-hidden="true"></span>';
+  for (let d = 1; d <= dim; d++) {
+    const types = (SAMPLE[d] || '').split('').filter(Boolean).map(k => KEYS[k]);
+    const cls = ['day', types.length ? 'has' : '', d === TODAY ? 'today' : '', d === TODAY ? 'sel' : '', d > TODAY ? 'fut' : ''].filter(Boolean).join(' ');
+    cells += `<span class="${cls}">`
+      + (types.length ? `<span class="fill">${types.map((c, i) => `<i class="f-${c}" style="clip-path:${bandClip(i, types.length)}"></i>`).join('')}</span>` : '')
+      + `<span class="n">${d}</span>`
+      + (types.length ? `<span class="lt">${types.map(c => CATS[c][0]).join('')}</span>` : '') + '</span>';
+  }
+  return `<div role="img" aria-label="Ejemplo de calendario de diciembre de 2026 con días de fuerza, cardio, HIIT y actividad coloreados">
+    <h3 class="mh">Diciembre 2026</h3>
+    <div class="cal-h" aria-hidden="true">${WD.map(w => `<span>${w}</span>`).join('')}</div>
+    <div class="cal" aria-hidden="true">${cells}</div></div>`;
+}
+
+/* Mini vista Año: 3 meses, colores lisos apilados */
+function yearMini() {
+  const names = ['oct', 'nov', 'dic'], out = [];
+  [9, 10, 11].forEach((m, idx) => {
+    const lead = (new Date(Y, m, 1).getDay() + 6) % 7, dim = new Date(Y, m + 1, 0).getDate(); let cells = '';
+    for (let i = 0; i < lead; i++) cells += '<i class="yc" style="visibility:hidden"></i>';
+    for (let d = 1; d <= dim; d++) {
+      const h = ((d * 7 + m * 3) * 2654435761 >>> 0) % 10;
+      let types = m === 11 ? (SAMPLE[d] || '').split('').filter(Boolean).map(k => KEYS[k]) : (h < 4 ? ['strength'] : h === 4 ? ['hiit'] : h === 5 ? ['activity'] : h === 6 ? ['cardio', 'strength'] : []);
+      if (m === 11 && d > TODAY) types = [];
+      cells += `<i class="yc">${types.map(c => `<i class="f-${c}"></i>`).join('')}</i>`;
+    }
+    out.push(`<div class="ym"><b>${names[idx]}</b><div class="g">${cells}</div></div>`);
+  });
+  return `<div class="yrow" role="img" aria-label="Ejemplo de vista anual: tres meses con los días entrenados en color liso">${out.join('')}</div>`;
+}
+
+function detail() {
+  const row = (c, name, meta) => `<li class="e-${c}"><span class="bd bd-${c}" aria-hidden="true">${CATS[c][0]}</span><span><b>${name}</b> · ${CATS[c][1]}<small>${meta}</small></span></li>`;
+  return `<section class="detail" aria-label="Detalle del día 24"><h3>Jueves 24 de diciembre</h3><ul class="entries">
+    ${row('strength', 'Día 2 - Lower Strength', '4/6 ejercicios')}
+    ${row('hiit', 'HIIT', '25 min · «Circuito en casa»')}
+    ${row('activity', 'Bici', '40 min · «20 km, ritmo suave»')}</ul></section>`;
+}
+
+let fav = localStorage.getItem('mygym-palette') || '';
+
+function render() {
+  const theme = document.documentElement.dataset.theme;
+  $('grid').innerHTML = OPTS.map(o => {
+    const p = o[theme];
+    const vars = `--cs:${p.s};--cc:${p.c};--ch:${p.h};--ca:${p.a};--fs:${fg(p.s)};--fc:${fg(p.c)};--fh:${fg(p.h)};--fa:${fg(p.a)}`;
+    return `<article class="opt${fav === o.id ? ' fav' : ''}" style="${vars}" aria-labelledby="t-${o.id}">
+      <div class="opt-h"><span class="letter" aria-hidden="true">${o.id}</span>
+        <div class="tt"><h2 id="t-${o.id}">${o.name}</h2><p>${o.desc}</p></div></div>
+      <div class="legend" aria-label="Leyenda de colores">${ORDER.map(c => `<span><span class="sw f-${c}"><b>${CATS[c][0]}</b></span>${CATS[c][1]}</span>`).join('')}</div>
+      ${calendar()}
+      ${detail()}
+      ${yearMini()}
+      <button class="btn pick ${fav === o.id ? 'primary' : ''}" data-pick="${o.id}" aria-pressed="${fav === o.id}">${fav === o.id ? '✓ Mi favorita' : 'Marcar como favorita'}</button>
+    </article>`;
+  }).join('');
+  applyCvd();
+}
+function applyCvd() { const v = $('cvd').value; $('grid').style.filter = v === 'none' ? '' : `url(#${v})`; }
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-pick]');
+  if (b) { fav = fav === b.dataset.pick ? '' : b.dataset.pick; localStorage.setItem('mygym-palette', fav); render(); }
+});
+$('cvd').addEventListener('change', applyCvd);
+
+function applyTheme(t) { document.documentElement.dataset.theme = t; $('theme-icon').textContent = t === 'dark' ? '☀' : '☾'; render(); }
+function toggleTheme() { const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; localStorage.setItem('mygym-theme', t); applyTheme(t); }
+$('theme').addEventListener('click', toggleTheme);
+document.addEventListener('keydown', e => { if (e.altKey && e.key.toLowerCase() === 'd') { e.preventDefault(); toggleTheme(); } });
+applyTheme(localStorage.getItem('mygym-theme') || 'dark');
+</script>
+</body>
+</html>

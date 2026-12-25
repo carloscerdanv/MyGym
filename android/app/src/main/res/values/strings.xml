@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">MyGym</string>
+    <string name="widget_description">Entreno de hoy: cambia de día y marca ejercicios</string>
+    <string name="timer_widget_description">Temporizadores de descanso entre series</string>
+</resources>
