@@ -28,7 +28,7 @@ object Backup {
     private const val KEY_URI = "folder_uri"
     private const val KEY_LAST_OK = "last_ok"
     private const val KEY_LAST_ERROR = "last_error"
-    private const val WORK_NAME = "mygym_daily_backup"
+    const val WORK_NAME = "mygym_daily_backup"
 
     const val KEEP = 7
     private val DUE_AFTER_MS = TimeUnit.HOURS.toMillis(20)
@@ -72,13 +72,15 @@ object Backup {
         val app = context.applicationContext
         prefs(app).edit().clear().apply()
         _status.value = load(app)
-        WorkManager.getInstance(app).cancelUniqueWork(WORK_NAME)
+        if (!CloudBackup.isConfigured(app)) WorkManager.getInstance(app).cancelUniqueWork(WORK_NAME)
     }
 
-    /** Idempotent: keeps the existing schedule if it is already registered. */
+    fun folderConfigured(context: Context): Boolean = load(context.applicationContext).configured
+
+    /** Idempotent: keeps the existing schedule if it is already registered. Runs for the folder and/or the cloud. */
     fun schedule(context: Context) {
         val app = context.applicationContext
-        if (!load(app).configured) return
+        if (!load(app).configured && !CloudBackup.isConfigured(app)) return
         val request = PeriodicWorkRequestBuilder<BackupWorker>(1, TimeUnit.DAYS).build()
         WorkManager.getInstance(app)
             .enqueueUniquePeriodicWork(WORK_NAME, ExistingPeriodicWorkPolicy.KEEP, request)
@@ -90,6 +92,7 @@ object Backup {
     suspend fun run(context: Context, auto: Boolean): Outcome = withContext(Dispatchers.IO) {
         mutex.withLock {
             val app = context.applicationContext
+            if (!load(app).configured) return@withLock Outcome.Skipped // only the cloud may be in use
             val outcome = try {
                 write(app, auto)
             } catch (e: Exception) {
@@ -188,6 +191,7 @@ class BackupWorker(context: Context, params: WorkerParameters) : CoroutineWorker
     override suspend fun doWork(): Result {
         // Failures are recorded in Backup.status and shown in the app; the next daily run tries again.
         Backup.run(applicationContext, auto = true)
+        CloudBackup.run(applicationContext, auto = true)
         return Result.success()
     }
 }

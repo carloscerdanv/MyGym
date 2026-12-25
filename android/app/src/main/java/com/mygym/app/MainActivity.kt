@@ -10,6 +10,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.lifecycle.lifecycleScope
 import com.mygym.app.data.Backup
+import com.mygym.app.data.CloudBackup
 import com.mygym.app.data.GymStore
 import com.mygym.app.surfaces.Surfaces
 import com.mygym.app.surfaces.hasNotificationPermission
@@ -41,6 +42,9 @@ class MainActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         // Some phones delay background work: if the daily copy is overdue, make it now.
-        lifecycleScope.launch { Backup.runIfDue(applicationContext) }
+        lifecycleScope.launch {
+            Backup.runIfDue(applicationContext)
+            CloudBackup.runIfDue(applicationContext)
+        }
     }
 }

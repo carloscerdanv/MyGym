@@ -77,6 +77,7 @@ import androidx.compose.ui.unit.sp
 import com.mygym.app.R
 import com.mygym.app.data.AppState
 import com.mygym.app.data.Backup
+import com.mygym.app.data.CloudBackup
 import com.mygym.app.data.Category
 import com.mygym.app.data.Exercise
 import com.mygym.app.data.GymJson
@@ -148,7 +149,8 @@ fun TrainScreen(state: AppState, prefs: Prefs) {
     var showImport by remember { mutableStateOf(false) }
     var showBackup by remember { mutableStateOf(false) }
     val backupStatus by Backup.status(context).collectAsState()
-    val backupMessage = backupWarning(backupStatus, state.log.isNotEmpty())
+    val cloudStatus by CloudBackup.status(context).collectAsState()
+    val backupMessage = backupWarning(backupStatus, cloudStatus, state.log.isNotEmpty())
 
     fun applyNotification(enabled: Boolean) {
         Settings.update(context) { it.copy(notification = enabled) }
@@ -205,7 +207,7 @@ fun TrainScreen(state: AppState, prefs: Prefs) {
                         DropdownMenuItem(text = { Text("Importar entrenos (JSON)") },
                             onClick = { menuOpen = false; showImport = true })
                         DropdownMenuItem(
-                            text = { Text("Copia de seguridad" + if (backupStatus?.configured == true) "" else " (sin configurar)") },
+                            text = { Text("Copia de seguridad" + if (backupStatus?.configured == true || cloudStatus?.configured == true) "" else " (sin configurar)") },
                             onClick = { menuOpen = false; showBackup = true })
                         HorizontalDivider()
                         DropdownMenuItem(text = { Text("Temporizadores…") }, onClick = {

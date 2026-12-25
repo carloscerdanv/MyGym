@@ -197,11 +197,14 @@ class TimerService : Service() {
             this, 1, Intent(this, TimerService::class.java).setAction(ACTION_STOP),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
+        val clock = "%d:%02d".format(left / 60, left % 60)
+        // Title = countdown (the big white number on the lock screen). The content text is what the
+        // expanded notification shows; shortCriticalText stays unset because the Now Bar would show
+        // it again as a grey line under the big title.
         val b = NotificationCompat.Builder(this, CHANNEL_RUNNING)
             .setSmallIcon(R.drawable.ic_dumbbell)
-            .setContentTitle("%d:%02d".format(left / 60, left % 60))
+            .setContentTitle(clock)
             .setContentText("Descanso de $sec s")
-            // The title already shows the time left; a header chronometer would repeat it.
             .setShowWhen(false)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
@@ -214,8 +217,6 @@ class TimerService : Service() {
         // Android 16 "Live Update" request (ignored by older versions).
         b.addExtras(android.os.Bundle().apply {
             putBoolean("android.requestPromotedOngoing", true)
-            // Text for the status-bar chip, which no longer has a chronometer to read.
-            putString("android.shortCriticalText", "%d:%02d".format(left / 60, left % 60))
         })
         return b.build()
     }
